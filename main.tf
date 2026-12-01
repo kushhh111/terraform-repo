@@ -8,11 +8,11 @@ terraform {
 }
 
 provider "aws" {
-  region = "ap-south-1"
+  region = var.region
 }
 
 resource "aws_s3_bucket" "demo" {
-  bucket = "kushal-demo-bucket-20261201-xyz"
+  bucket = var.bucket_name
 }
 
 # Finds the latest Amazon Linux 2023 image in your region
@@ -33,17 +33,10 @@ data "aws_ami" "amazon_linux" {
 
 resource "aws_instance" "demo" {
   ami           = data.aws_ami.amazon_linux.id
-  instance_type = "t3.micro"
+  instance_type = var.instance_type
 
   tags = {
-    Name = "terraform-demo-ec2"
+    Name        = var.instance_name
+    Environment = var.environment
   }
-}
-
-output "instance_id" {
-  value = aws_instance.demo.id
-}
-
-output "public_ip" {
-  value = aws_instance.demo.public_ip
 }
